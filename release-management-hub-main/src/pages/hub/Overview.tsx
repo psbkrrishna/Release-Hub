@@ -12,6 +12,7 @@ import { useTickets } from '@/components/TicketStore';
 import { useFeatureStore } from '@/components/FeatureStore';
 import { useLatestRelease } from '@/components/ReleaseStore';
 import { useShell } from '@/components/shell/ShellContext';
+import { pdfName, useViewer } from '@/components/shell/Viewer';
 import { KB_MODULES, plural, releaseNoteGroups, sortedNewsletters } from '@/data/knowledge';
 import { groupOf } from '@/data/tickets';
 import { HERO_C_BG, RADIUS, SPACE, T, TYPE } from '@/styles/zerra';
@@ -182,6 +183,7 @@ const Overview = () => {
   const { tickets, openCreate } = useTickets();
   const latestMonth = useLatestRelease();
   const { webinar } = useShell();
+  const { openViewer } = useViewer();
 
   const groups = useMemo(() => releaseNoteGroups(visibleFeatures), [visibleFeatures]);
   const latest = groups[0];
@@ -215,7 +217,7 @@ const Overview = () => {
         meta: m.name,
         meta2: `${m.docs[0].minutes} min read`,
         icon: FileText,
-        onClick: () => navigate(`/product-hub/knowledge/modules/${m.slug}/documents/${m.docs[0].id}`),
+        onClick: () => openViewer({ kind: 'pdf', title: m.docs[0].title, sub: `Guide · ${m.docs[0].minutes} min read`, file: pdfName(m.docs[0].title) }),
       })),
     },
     {
@@ -228,7 +230,7 @@ const Overview = () => {
         meta: f.productModule,
         meta2: f.releaseMonth,
         icon: PlayCircle,
-        onClick: () => navigate(`/product-hub/features/${f.id}`),
+        onClick: () => openViewer({ kind: 'video', title: f.title, sub: `Demo video · ${f.productModule}` }),
       })),
     },
   ];

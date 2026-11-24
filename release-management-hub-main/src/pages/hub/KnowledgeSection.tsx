@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { CaretDown, CaretRight, FunnelSimple, MagnifyingGlass, PlayCircle, X } from '@phosphor-icons/react';
 import Hoverable from '@/components/primitives/Hoverable';
 import DesignPager from '@/components/hub/DesignPager';
@@ -8,6 +7,7 @@ import { useFeatureStore } from '@/components/FeatureStore';
 import { MODULES } from '@/data/features';
 import { plural, releaseNoteGroups, sortedNewsletters } from '@/data/knowledge';
 import { fmtDate } from '@/lib/featureUi';
+import { newsletterHtml, pdfName, useViewer } from '@/components/shell/Viewer';
 
 /* Release notes, newsletters and the video library - the three lists
    "across all modules" in the Release Hub V2 design's Documentation. Each has
@@ -26,7 +26,7 @@ const titleStyle = { fontSize: 14, fontWeight: 600, color: 'var(--tx)', whiteSpa
 const subStyle = { fontSize: 13, color: 'var(--tx3)', whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis' };
 
 const KnowledgeSection = ({ section }: { section: Section }) => {
-  const navigate = useNavigate();
+  const { openViewer } = useViewer();
   const { visibleFeatures } = useFeatureStore();
   const [q, setQ] = useState('');
   const [mod, setMod] = useState('all');
@@ -51,18 +51,18 @@ const KnowledgeSection = ({ section }: { section: Section }) => {
             title: `${g.month} release notes`,
             sub: `${plural(nf, 'new feature')} · ${plural(its.length - nf, 'enhancement')}`,
             right: fmtDate(g.date),
-            onClick: () => navigate(`/product-hub/knowledge/release-notes/${g.slug}`),
+            onClick: () => openViewer({ kind: 'pdf', title: `${g.month} release notes`, sub: `PDF · ${plural(its.length, 'feature')}`, file: pdfName(`${g.month} release notes`) }),
           };
         });
     }
     if (section === 'newsletters') {
       return sortedNewsletters()
         .filter((n) => (mod === 'all' || n.featureIds.some((id) => pub.find((f) => f.id === id)?.productModule === mod)) && hit(n.title, n.summary, n.month))
-        .map((n) => ({ key: n.id, title: n.title, sub: n.summary, right: fmtDate(n.date), onClick: () => navigate(`/product-hub/knowledge/newsletters/${n.id}`) }));
+        .map((n) => ({ key: n.id, title: n.title, sub: n.summary, right: fmtDate(n.date), onClick: () => openViewer({ kind: 'html', title: n.title, sub: `Newsletter · ${fmtDate(n.date)}`, html: newsletterHtml(n, pub.filter((f) => n.featureIds.includes(f.id))) }) }));
     }
     return pub
       .filter((f) => f.demoVideo && inMod(f.productModule) && hit(f.title, f.productModule, f.releaseMonth))
-      .map((f) => ({ key: f.id, title: f.title, sub: f.productModule, right: f.releaseMonth, onClick: () => navigate(`/product-hub/features/${f.id}`), video: true }));
+      .map((f) => ({ key: f.id, title: f.title, sub: f.productModule, right: f.releaseMonth, onClick: () => openViewer({ kind: 'video', title: f.title, sub: `Demo video · ${f.productModule}` }), video: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleFeatures, section, sq, mod]);
 

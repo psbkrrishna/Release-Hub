@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import UsageLink from '@/components/adoption/UsageLink';
+import { pdfName, useViewer } from '@/components/shell/Viewer';
 import { adoptionUrl } from '@/lib/routes';
 import { ArrowRight, BookOpen, Books, CaretRight, CheckCircle, FileText, Headset, Info, LockSimple, PlayCircle } from '@phosphor-icons/react';
 import Hoverable from '@/components/primitives/Hoverable';
@@ -36,6 +37,7 @@ const FeatureDetail = () => {
   const { userRole } = useUserRole();
   const f = visibleFeatures.find((x) => x.id === featureId);
   const notes = useReleaseNotesTarget(f?.releaseMonth ?? '');
+  const { openViewer } = useViewer();
 
   const sibs = useMemo(() => (f ? visibleFeatures.filter((x) => x.releaseMonth === f.releaseMonth && x.id !== f.id).length : 0), [f, visibleFeatures]);
 
@@ -56,9 +58,20 @@ const FeatureDetail = () => {
   ];
   const km = moduleByName(f.productModule);
   const resources: Array<{ icon: typeof Info; label: string; meta: string; onClick: () => void }> = [];
-  if (f.published) resources.push({ icon: BookOpen, label: `${f.releaseMonth} release notes`, meta: 'PDF', onClick: () => (notes.file ? openNotesFile(notes.file) : navigate(notes.path)) });
-  if (f.demoVideo) resources.push({ icon: PlayCircle, label: 'Demo video', meta: 'Video', onClick: () => toast(`Opening the ${f.title} demo`) });
-  if (f.configurationDoc && isCreator) resources.push({ icon: FileText, label: 'Configuration document', meta: 'Internal', onClick: () => toast('Opening the configuration document') });
+  if (f.published) {
+    const title = `${f.releaseMonth} release notes`;
+    const n = visibleFeatures.filter((x) => x.releaseMonth === f.releaseMonth).length;
+    resources.push({
+      icon: BookOpen, label: title, meta: 'PDF',
+      onClick: () => {
+        // A Word upload has no in-app viewer, so it downloads; a PDF opens in the pane.
+        if (notes.file && notes.file.type !== 'application/pdf') return openNotesFile(notes.file);
+        openViewer({ kind: 'pdf', title, sub: `PDF · ${plural(n, 'feature')}`, file: notes.file?.name ?? pdfName(title), src: notes.file?.url });
+      },
+    });
+  }
+  if (f.demoVideo) resources.push({ icon: PlayCircle, label: 'Demo video', meta: 'Video', onClick: () => openViewer({ kind: 'video', title: f.title, sub: `Demo video · ${f.productModule}` }) });
+  if (f.configurationDoc && isCreator) resources.push({ icon: FileText, label: 'Configuration document', meta: 'Internal', onClick: () => openViewer({ kind: 'pdf', title: `${f.title} configuration`, sub: 'PDF · Internal', file: pdfName(`${f.title} configuration`) }) });
   if (km) resources.push({ icon: Books, label: `${f.productModule} guides`, meta: plural(km.docs.length, 'guide'), onClick: () => navigate(`/product-hub/knowledge/modules/${km.slug}`) });
 
   const enablement = () => {

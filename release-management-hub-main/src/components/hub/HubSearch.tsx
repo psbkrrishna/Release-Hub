@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, X, Rocket, BookOpen, FileText, Play, Mail, Newspaper } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { useFeatureStore } from '@/components/FeatureStore';
+import { newsletterHtml, pdfName, useViewer, type Viewable } from '@/components/shell/Viewer';
 import { KB_MODULES, releaseNoteGroups, sortedNewsletters } from '@/data/knowledge';
 
 /* ---------------------------------------------------------------------------
@@ -31,6 +32,8 @@ interface Hit {
   title: string;
   sub: string;
   path: string;
+  /** Opens in the right-hand pane or the player instead of navigating. */
+  view?: Viewable;
   /** Lowercased text the query is matched against. */
   haystack: string;
 }
@@ -50,6 +53,7 @@ const HubSearch = ({
   suggestions?: string[];
 }) => {
   const navigate = useNavigate();
+  const { openViewer } = useViewer();
   const { visibleFeatures } = useFeatureStore();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -93,6 +97,7 @@ const HubSearch = ({
           title: d.title,
           sub: m.name,
           path: `/product-hub/knowledge/modules/${m.slug}/documents/${d.id}`,
+          view: { kind: 'pdf', title: d.title, sub: `Guide · ${d.minutes} min read`, file: pdfName(d.title) },
           haystack: `${d.title} ${d.blurb} ${m.name}`.toLowerCase(),
         }),
       );
@@ -103,6 +108,7 @@ const HubSearch = ({
           title: v.title,
           sub: `${m.name} · ${v.duration}`,
           path: `/product-hub/knowledge/modules/${m.slug}`,
+          view: { kind: 'video', title: v.title, sub: `Demo video · ${m.name}` },
           haystack: `${v.title} ${m.name}`.toLowerCase(),
         }),
       );
@@ -115,6 +121,7 @@ const HubSearch = ({
         title: n.title,
         sub: `Newsletter · ${n.month}`,
         path: `/product-hub/knowledge/newsletters/${n.id}`,
+        view: { kind: 'html', title: n.title, sub: `Newsletter · ${n.month}`, html: newsletterHtml(n, visibleFeatures.filter((f) => n.featureIds.includes(f.id))) },
         haystack: `${n.title} ${n.summary} ${n.month}`.toLowerCase(),
       }),
     );
@@ -126,6 +133,7 @@ const HubSearch = ({
         title: `${g.month} Release Notes`,
         sub: `Release notes · ${g.month}`,
         path: `/product-hub/knowledge/release-notes/${g.slug}`,
+        view: { kind: 'pdf', title: `${g.month} release notes`, sub: `PDF · ${g.features.length} ${g.features.length === 1 ? 'feature' : 'features'}`, file: pdfName(`${g.month} release notes`) },
         haystack: `${g.month} release notes ${g.modules.join(' ')}`.toLowerCase(),
       }),
     );
@@ -167,7 +175,8 @@ const HubSearch = ({
   const go = (hit: Hit) => {
     setOpen(false);
     setQuery('');
-    navigate(hit.path);
+    if (hit.view) openViewer(hit.view);
+    else navigate(hit.path);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {

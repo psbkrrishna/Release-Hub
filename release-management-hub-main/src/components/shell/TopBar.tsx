@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, Bell, CaretDown, CaretRight, Check, CircleNotch, Gift, Globe, RocketLaunch, UserCircle, VideoCamera, X,
+  ArrowRight, Bell, CaretDown, CaretRight, CheckCircle, CircleNotch, Gift, Globe, RocketLaunch, UserCircle, VideoCamera, X,
 } from '@phosphor-icons/react';
 import Hoverable from '@/components/primitives/Hoverable';
 import { useFeatureStore } from '@/components/FeatureStore';
@@ -235,7 +235,6 @@ export const WebinarBanner = () => {
       <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         <b style={{ color: 'var(--tx)', fontWeight: 700 }}>{webinar.title}</b> · live webinar on {webinar.when} ·{' '}
         <span style={{ color: 'var(--tx)', fontWeight: 600 }}>{webinar.countdown}</span>
-        {registered && <span style={{ color: 'var(--succ-text)', fontWeight: 600 }}> · You're registered</span>}
       </span>
       <Hoverable
         as="button"
@@ -247,15 +246,25 @@ export const WebinarBanner = () => {
         View {n} {month.split(' ')[0]} features
       </Hoverable>
       {registered ? (
-        <Hoverable
-          as="button"
-          type="button"
-          onClick={register}
-          style={{ height: 28, padding: '0 12px', borderRadius: 8, border: '1px solid var(--succ-border)', background: 'var(--card)', color: 'var(--succ-text)', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}
-          hoverStyle={{ background: 'var(--succ-softHover)' }}
-        >
-          <Check size={14} weight="bold" />{regLabel}
-        </Hoverable>
+        <>
+          {/* Read-only status: a 20px badge with the family's stroke, then one
+              plain button. The tick lives in the badge, not on the button. */}
+          <span
+            role="status"
+            style={{ height: 20, padding: '0 8px 0 6px', boxSizing: 'border-box', borderRadius: 999, background: 'var(--card)', border: '1px solid var(--succ-border)', color: 'var(--succ-text)', fontSize: 12, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 4, flex: 'none', whiteSpace: 'nowrap' }}
+          >
+            <CheckCircle size={14} weight="fill" color="var(--succ)" />You're registered
+          </span>
+          <Hoverable
+            as="button"
+            type="button"
+            onClick={register}
+            style={{ height: 28, padding: '0 12px', borderRadius: 8, border: '1px solid var(--succ-border)', background: 'var(--card)', color: 'var(--tx)', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, display: 'inline-flex', alignItems: 'center', flex: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}
+            hoverStyle={{ background: 'var(--succ-softHover)' }}
+          >
+            {regLabel}
+          </Hoverable>
+        </>
       ) : (
         <RegisterButton onClick={register} label={regLabel} loading={registering} />
       )}

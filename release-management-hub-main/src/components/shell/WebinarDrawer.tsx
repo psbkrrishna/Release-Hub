@@ -18,7 +18,7 @@ const sectionTitle = { fontSize: 14, lineHeight: '20px', fontWeight: 700, color:
 const tint = ['brand', 'succ'] as const;
 
 const WebinarDrawer = () => {
-  const { drawerOpen, closeDrawer, webinar, registered, registering, register, confirmShown, dismissConfirm, cancelRegistration, firstName } = useShell();
+  const { drawerOpen, closeDrawer, webinar, registered, registering, register, confirmShown, dismissConfirm, firstName } = useShell();
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -122,15 +122,6 @@ const WebinarDrawer = () => {
               );
             })}
           </div>
-
-          {registered && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, whiteSpace: 'nowrap', fontSize: 13, lineHeight: '20px', color: 'var(--tx3)' }}>
-              <span>Plans changed?</span>
-              <Hoverable as="button" type="button" onClick={cancelRegistration} style={{ height: 28, padding: '0 6px', borderRadius: 8, border: 'none', background: 'transparent', color: 'var(--dang-text)', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }} hoverStyle={{ background: 'var(--dang-soft)' }}>
-                Cancel registration
-              </Hoverable>
-            </div>
-          )}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, padding: 8, borderTop: '1px solid var(--bd2)' }}>

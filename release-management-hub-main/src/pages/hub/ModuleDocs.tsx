@@ -4,6 +4,7 @@ import Hoverable from '@/components/primitives/Hoverable';
 import { useFeatureStore } from '@/components/FeatureStore';
 import { useTickets } from '@/components/TicketStore';
 import { moduleBySlug, plural } from '@/data/knowledge';
+import { pdfName, useViewer } from '@/components/shell/Viewer';
 
 /* A module in Documentation, as the Release Hub V2 design shows it: Guides,
    the features that shipped in the module, its videos, and a way to raise a
@@ -28,6 +29,7 @@ const ModuleDocs = () => {
   const navigate = useNavigate();
   const { visibleFeatures } = useFeatureStore();
   const { openCreate } = useTickets();
+  const { openViewer } = useViewer();
   const m = moduleBySlug(moduleSlug);
 
   if (!m) return <SecHead title="Module not found" sub="Pick a module from the list on the left." />;
@@ -47,7 +49,7 @@ const ModuleDocs = () => {
               as="button"
               type="button"
               key={d.id}
-              onClick={() => navigate(`/product-hub/knowledge/modules/${m.slug}/documents/${d.id}`)}
+              onClick={() => openViewer({ kind: 'pdf', title: d.title, sub: `Guide · ${d.minutes} min read`, file: pdfName(d.title) })}
               style={{ ...rowBtn, minHeight: 48, padding: '8px 12px' }}
               hoverStyle={{ background: 'var(--su1)' }}
             >
@@ -97,7 +99,7 @@ const ModuleDocs = () => {
               type="button"
               key={f.id}
               aria-label={`Play ${f.title} demo`}
-              onClick={() => navigate(`/product-hub/features/${f.id}`)}
+              onClick={() => openViewer({ kind: 'video', title: f.title, sub: `Demo video · ${f.productModule}` })}
               style={{ ...rowBtn, minHeight: 48, padding: '8px 12px' }}
               hoverStyle={{ background: 'var(--su1)' }}
             >

@@ -6,6 +6,7 @@ import { ShellProvider, useShell } from '@/components/shell/ShellContext';
 import SideRail, { type RailLabel } from '@/components/shell/SideRail';
 import { ReleaseModal, TopBar, WebinarBanner } from '@/components/shell/TopBar';
 import WebinarDrawer from '@/components/shell/WebinarDrawer';
+import { ViewerProvider } from '@/components/shell/Viewer';
 import ZevaDrawer from '@/components/shell/ZevaDrawer';
 import { useZeva } from '@/components/shell/ZevaStore';
 
@@ -88,7 +89,9 @@ const Shell = () => {
 
 const Navigation = () => (
   <ShellProvider>
-    <Shell />
+    <ViewerProvider>
+      <Shell />
+    </ViewerProvider>
   </ShellProvider>
 );
 
